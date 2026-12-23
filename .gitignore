@@ -1,0 +1,18 @@
+# bağımlılıklar ve derleme çıktısı
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# ortam değişkenleri (gizli bilgiler depoya eklenmez)
+.env
+.env.*
+!.env.example
+
+# araçlar
+.vercel/
+.claude/
+supabase/.temp/
+*.log
+.DS_Store
