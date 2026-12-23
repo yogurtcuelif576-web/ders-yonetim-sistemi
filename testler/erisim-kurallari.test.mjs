@@ -117,6 +117,17 @@ dene('4 kullanicilar: yönetici herkesi görür ve rol değiştirir', async ({ s
   assert.equal(s[0].rol, 'ogretmen')
 })
 
+dene('2.2.1 Yönetici, derse kayıtlı ve teslimi olan öğrencinin de rolünü değiştirir', async ({ sorgu, ol }) => {
+  for (const rol of ['ogretmen', 'yonetici', 'ogrenci']) {
+    await ol('yonetici')
+    const s = await sorgu(`update public.kullanicilar set rol = $2 where id = $1 returning rol`, [K.ogrenci1, rol])
+    assert.equal(s[0].rol, rol)
+  }
+  await ol('ogrenci1') // yeniden öğrenci olunca kaydı ve teslimi yerindedir
+  assert.equal((await sorgu(`select * from public.kayitlar`)).length, 1)
+  assert.equal((await sorgu(`select * from public.teslimler`)).length, 1)
+})
+
 dene('4 kullanicilar: öğrenci ve öğretmen kendi rolünü değiştiremez', async ({ sorgu, ol }) => {
   for (const kim of ['ogrenci1', 'ogretmen1']) {
     await ol(kim)
@@ -228,7 +239,9 @@ dene('4 kayitlar: yönetici öğrenciyi kaydeder ve kaydını siler; öğrenci o
   await ol('yonetici')
   await sorgu(`insert into public.kayitlar (ogrenci_id, ders_id) values ($1, 2)`, [K.ogrenci2])
   assert.equal((await sorgu(`select * from public.kayitlar`)).length, 2)
-  assert.ok(BAGLI.includes((await hata(`insert into public.kayitlar (ogrenci_id, ders_id) values ($1, 2)`, [K.ogretmen1])).code))
+  for (const kim of ['ogretmen1', 'yonetici']) {
+    assert.equal((await hata(`insert into public.kayitlar (ogrenci_id, ders_id) values ($1, 2)`, [K[kim]])).code, YETKI_YOK, kim)
+  }
   assert.equal((await sorgu(`delete from public.kayitlar where ogrenci_id = $1 returning ders_id`, [K.ogrenci1])).length, 1)
 })
 

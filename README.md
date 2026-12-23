@@ -22,7 +22,7 @@ erDiagram
 | --- | --- |
 | `kullanicilar` | `id` (PK, `auth.users`), `ad`, `soyad`, `rol` |
 | `dersler` | `id` (PK), `kod`, `ad`, `aciklama`, `ogretmen_id`, `ogretmen_rol`, `olusturulma` |
-| `kayitlar` | `ogrenci_id` + `ders_id` (PK), `ogrenci_rol`, `kayit_tarihi` |
+| `kayitlar` | `ogrenci_id` + `ders_id` (PK), `kayit_tarihi` |
 | `odevler` | `id` (PK), `ders_id`, `baslik`, `aciklama`, `son_teslim`, `olusturulma` |
 | `teslimler` | `id` (PK), `odev_id`, `ogrenci_id`, `metin`, `baglanti`, `dosya_yolu`, `puan`, `teslim_tarihi` |
 
@@ -38,7 +38,7 @@ erDiagram
 
 ### Tasarım kararları
 
-- **Öğretmen rolü kısıtla sağlanır.** `ogretmen_rol` sütunu hep `'ogretmen'` değerindedir ve bileşik yabancı anahtarın parçasıdır. Böylece derse öğretmen olmayan biri atanamaz ve dersi olan öğretmenin rolü, dersleri devredilmeden değiştirilemez. `kayitlar.ogrenci_rol` aynı işi öğrenciler için yapar.
+- **Öğretmen rolü kısıtla sağlanır.** `ogretmen_rol` sütunu hep `'ogretmen'` değerindedir ve bileşik yabancı anahtarın parçasıdır. Böylece derse öğretmen olmayan biri atanamaz ve dersi olan öğretmenin rolü, dersleri devredilmeden değiştirilemez. Diğer bütün rol değişiklikleri serbesttir: derse kayıtlı öğrencinin rolü değişince kayıt ve teslimleri korunur. Derse yalnızca öğrenci rolündeki birinin kaydedilebilmesi `kayitlar` tablosunun RLS politikalarıyla sağlanır.
 - **Teslimler ders kaydına bağlı değildir.** Kayıt silinince teslim ve puan korunur, öğrenci bunları görmeye devam eder.
 - **Kaydı silinen öğrencinin adı.** Öğretmen, dersine artık kayıtlı olmayan öğrencinin profilini göremez; ama teslimi, yapan öğrencinin adıyla görmelidir. `teslim_sahipleri(ders_id)` işlevi yalnızca dersin öğretmenine ve yöneticiye bu adları verir.
 - **Yönetici derslerin yalnızca öğretmenini değiştirir.** Erişim tablosunda yöneticiye ders bilgisi güncelleme izni verilmediği için bu işlem veritabanında reddedilir.

@@ -86,7 +86,7 @@ export async function ogrenciKaydet(form: FormData): Promise<EylemSonucu> {
     return {
       hata: hataMetni(error, {
         '23505': 'Kayıt yapılmadı: Öğrenci bu derse zaten kayıtlı.',
-        '23503': 'Derse yalnızca öğrenci rolündeki bir kullanıcı kaydedilebilir.',
+        '42501': 'Kayıt yapılmadı: Yalnızca yönetici, öğrenci rolündeki bir kullanıcıyı derse kaydedebilir.',
       }),
     }
   }
@@ -138,8 +138,8 @@ export async function puanVer(form: FormData): Promise<EylemSonucu> {
 
 export async function rolDegistir(form: FormData): Promise<EylemSonucu> {
   const bagli =
-    'Rol değiştirilemedi: Kullanıcının atanmış olduğu dersler veya ders kayıtları var. ' +
-    'Önce derslerine başka bir öğretmen atayın ya da ders kayıtlarını silin.'
+    'Rol değiştirilemedi: Bu öğretmene atanmış dersler var ve her dersin bir öğretmeni olmalıdır. ' +
+    'Önce derslerine başka bir öğretmen atayın.'
   const supabase = await sunucuSupabase()
   const { data, error } = await supabase
     .from('kullanicilar')
