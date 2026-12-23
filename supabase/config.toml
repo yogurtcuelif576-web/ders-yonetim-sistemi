@@ -1,0 +1,5 @@
+project_id = "ders-yonetim-sistemi"
+
+[auth.email]
+# Yeni hesaplar e-posta onayı beklemeden oturum açabilir.
+enable_confirmations = false
