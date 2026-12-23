@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { puanYaz, Tablo, TeslimIcerigi, TeslimZamani } from '@/bilesenler/Parcalar'
+import { KisiAdi, Puan, Tablo, TeslimIcerigi, TeslimZamani } from '@/bilesenler/Parcalar'
 import { adSoyad } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
@@ -24,16 +24,20 @@ export default async function TeslimlerSayfasi() {
 
   return (
     <>
-      <h1>Bütün teslimler</h1>
-      <Tablo basliklar={['Öğrenci', 'Ders', 'Ödev', 'Teslim tarihi', 'İçerik', 'Puan']} bos="Henüz teslim yok.">
+      <header className="sayfa-basi"><h1>Bütün teslimler</h1></header>
+      <Tablo basliklar={['Öğrenci', 'Ödev', 'Teslim tarihi', 'İçerik', 'Puan']} bos="Henüz teslim yok." simge="teslim">
         {teslimler.map((t) => (
           <tr key={t.id}>
-            <td>{adSoyad(t.ogrenci)}</td>
-            <td>{t.odev?.ders?.kod} – {t.odev?.ders?.ad}</td>
-            <td><Link href={`/odevler/${t.odev_id}`}>{t.odev?.baslik}</Link></td>
+            <td><KisiAdi ad={adSoyad(t.ogrenci)} /></td>
+            <td>
+              <span className="iki-satir">
+                <Link href={`/odevler/${t.odev_id}`}><strong>{t.odev?.baslik}</strong></Link>
+                <small>{t.odev?.ders?.kod} – {t.odev?.ders?.ad}</small>
+              </span>
+            </td>
             <td><TeslimZamani teslim={t} sonTeslim={t.odev?.son_teslim} /></td>
             <td><TeslimIcerigi teslim={t} /></td>
-            <td>{puanYaz(t.puan)}</td>
+            <td><span><Puan puan={t.puan} /></span></td>
           </tr>
         ))}
       </Tablo>

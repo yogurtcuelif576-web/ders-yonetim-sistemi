@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Tablo } from '@/bilesenler/Parcalar'
+import { KalanSure, Tablo } from '@/bilesenler/Parcalar'
 import { tarihYaz } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
@@ -21,13 +21,14 @@ export default async function OdevlerSayfasi() {
 
   return (
     <>
-      <h1>Bütün ödevler</h1>
-      <Tablo basliklar={['Ders', 'Ödev', 'Son teslim']} bos="Henüz ödev yok.">
+      <header className="sayfa-basi"><h1>Bütün ödevler</h1></header>
+      <Tablo basliklar={['Ders', 'Ödev', 'Son teslim', 'Durum']} bos="Henüz ödev yok." simge="odev">
         {odevler.map((o) => (
           <tr key={o.id}>
             <td><Link href={`/dersler/${o.ders_id}`}>{o.ders.kod} – {o.ders.ad}</Link></td>
-            <td><Link href={`/odevler/${o.id}`}>{o.baslik}</Link></td>
+            <td><Link href={`/odevler/${o.id}`}><strong>{o.baslik}</strong></Link></td>
             <td>{tarihYaz(o.son_teslim)}</td>
+            <td><span><KalanSure sonTeslim={o.son_teslim} /></span></td>
           </tr>
         ))}
       </Tablo>

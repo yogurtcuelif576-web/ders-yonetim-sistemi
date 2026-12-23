@@ -16,5 +16,12 @@ export function tarihOku(girdi: string): string | null {
 export const gecMi = (teslimTarihi: string, sonTeslim: string) =>
   new Date(teslimTarihi) > new Date(sonTeslim)
 
+export function kalanSure(sonTeslim: string) {
+  const saat = (new Date(sonTeslim).getTime() - Date.now()) / 3_600_000
+  if (saat <= 0) return { metin: 'Süresi geçti', gecti: true, yakin: false }
+  const metin = saat < 1 ? '1 saatten az kaldı' : saat < 24 ? `${Math.floor(saat)} saat kaldı` : `${Math.floor(saat / 24)} gün kaldı`
+  return { metin, gecti: false, yakin: saat < 72 }
+}
+
 export const adSoyad = (kisi: { ad: string; soyad: string } | null | undefined) =>
   kisi ? `${kisi.ad} ${kisi.soyad}` : '—'

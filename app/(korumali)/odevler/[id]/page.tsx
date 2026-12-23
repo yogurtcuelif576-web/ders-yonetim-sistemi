@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { EylemFormu } from '@/bilesenler/EylemFormu'
-import { puanYaz, Tablo, TeslimIcerigi, TeslimZamani } from '@/bilesenler/Parcalar'
+import { KalanSure, KisiAdi, Puan, renk, Tablo, TeslimIcerigi, TeslimZamani } from '@/bilesenler/Parcalar'
+import { Simge } from '@/bilesenler/Simge'
 import { DosyaTamamla, TeslimFormu } from '@/bilesenler/TeslimFormu'
 import { puanVer } from '@/eylemler/dersler'
 import { tarihYaz } from '@/lib/bicim'
@@ -41,10 +42,13 @@ export default async function OdevSayfasi({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <p><Link href={`/dersler/${odev.ders.id}`}>← {odev.ders.kod} – {odev.ders.ad}</Link></p>
-      <h1>{odev.baslik}</h1>
-      <p>Son teslim: <strong>{tarihYaz(odev.son_teslim)}</strong></p>
-      {odev.aciklama && <p className="metin">{odev.aciklama}</p>}
+      <header className={`ders-basi ${renk(odev.ders.id)}`}>
+        <Link href={`/dersler/${odev.ders.id}`} className="geri"><Simge ad="geri" />{odev.ders.kod} – {odev.ders.ad}</Link>
+        <h1>{odev.baslik}</h1>
+        <p>Son teslim: <strong>{tarihYaz(odev.son_teslim)}</strong></p>
+        <span><KalanSure sonTeslim={odev.son_teslim} /></span>
+        {odev.aciklama && <p className="metin">{odev.aciklama}</p>}
+      </header>
 
       {profil.rol === 'ogrenci' ? (
         <OgrenciBolumu teslim={teslimler[0]} odev={odev} ogrenciId={profil.id} />
@@ -58,10 +62,10 @@ export default async function OdevSayfasi({ params }: { params: Promise<{ id: st
 async function OgrenciBolumu({ teslim, odev, ogrenciId }: { teslim?: Teslim; odev: Odev; ogrenciId: string }) {
   if (!teslim) {
     return (
-      <section>
+      <section className="kutu dar">
         <h2>Teslim yap</h2>
         {new Date() > new Date(odev.son_teslim) && (
-          <p className="ileti uyari">Son teslim tarihi geçti. Tesliminiz kabul edilir ve geç teslim olarak görünür.</p>
+          <p className="ileti uyari"><Simge ad="uyari" />Son teslim tarihi geçti. Tesliminiz kabul edilir ve geç teslim olarak görünür.</p>
         )}
         <TeslimFormu odevId={odev.id} ogrenciId={ogrenciId} />
       </section>
@@ -78,10 +82,12 @@ async function OgrenciBolumu({ teslim, odev, ogrenciId }: { teslim?: Teslim; ode
   }
 
   return (
-    <section>
+    <section className="kutu">
       <h2>Tesliminiz</h2>
-      <p>Teslim tarihi: <TeslimZamani teslim={teslim} sonTeslim={odev.son_teslim} /></p>
-      <p>Puan: <strong>{puanYaz(teslim.puan)}</strong></p>
+      <div className="teslim-ozeti">
+        <Puan puan={teslim.puan} boy={96} />
+        <p>Teslim tarihi: <TeslimZamani teslim={teslim} sonTeslim={odev.son_teslim} /></p>
+      </div>
       <TeslimIcerigi teslim={dosyaEksik ? { ...teslim, dosya_yolu: null } : teslim} />
       {dosyaEksik && teslim.dosya_yolu && <DosyaTamamla yol={teslim.dosya_yolu} />}
       <p className="soluk">Bu ödevi teslim ettiniz. Aynı ödeve ikinci kez teslim yapılamaz.</p>
@@ -100,29 +106,31 @@ async function TeslimlerBolumu({ teslimler, odev, puanlayabilir }: { teslimler: 
   return (
     <section>
       <h2>Teslimler</h2>
-      <Tablo basliklar={['Öğrenci', 'Teslim tarihi', 'İçerik', 'Puan']} bos="Bu ödeve henüz teslim yapılmamış.">
+      <Tablo basliklar={['Öğrenci', 'Teslim tarihi', 'İçerik', 'Puan']} bos="Bu ödeve henüz teslim yapılmamış." simge="teslim">
         {teslimler.map((teslim) => (
           <tr key={teslim.id}>
-            <td>{adlar.get(teslim.id) ?? '—'}</td>
+            <td><KisiAdi ad={adlar.get(teslim.id) ?? '—'} /></td>
             <td><TeslimZamani teslim={teslim} sonTeslim={odev.son_teslim} /></td>
             <td><TeslimIcerigi teslim={teslim} /></td>
             <td>
-              {puanYaz(teslim.puan)}
-              {puanlayabilir && (
-                <EylemFormu eylem={puanVer} dugme="Puanla" satirIci>
-                  <input type="hidden" name="teslim_id" value={teslim.id} />
-                  <input
-                    name="puan"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.01"
-                    required
-                    aria-label={`${adlar.get(teslim.id) ?? 'Öğrenci'} için puan (0-100)`}
-                    defaultValue={teslim.puan ?? ''}
-                  />
-                </EylemFormu>
-              )}
+              <div>
+                <Puan puan={teslim.puan} />
+                {puanlayabilir && (
+                  <EylemFormu eylem={puanVer} dugme="Puanla" satirIci>
+                    <input type="hidden" name="teslim_id" value={teslim.id} />
+                    <input
+                      name="puan"
+                      type="number"
+                      min={0}
+                      max={100}
+                      step="0.01"
+                      required
+                      aria-label={`${adlar.get(teslim.id) ?? 'Öğrenci'} için puan (0-100)`}
+                      defaultValue={teslim.puan ?? ''}
+                    />
+                  </EylemFormu>
+                )}
+              </div>
             </td>
           </tr>
         ))}

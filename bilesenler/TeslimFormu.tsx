@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { hataMetni } from '@/lib/hatalar'
+import { kutla } from '@/lib/kutla'
 import { istemciSupabase } from '@/lib/supabase/istemci'
 import { DOSYA_BUCKET, EN_BUYUK_DOSYA, type EylemSonucu } from '@/lib/tipler'
 import { Sonuc } from './EylemFormu'
@@ -79,7 +80,8 @@ export function TeslimFormu({ odevId, ogrenciId }: { odevId: number; ogrenciId: 
         })
       }
       // Yükleme başarısız olursa sayfa, dosyayı yeniden yükleme formunu gösterir.
-      if (dosya && yol) await dosyaYukle(yol, dosya)
+      const yuklemeHatasi = dosya && yol ? await dosyaYukle(yol, dosya) : null
+      if (!yuklemeHatasi) kutla()
       router.refresh()
     } catch {
       setSonuc({ hata: 'Sunucuya ulaşılamadı. Sayfayı yenileyip yeniden deneyin.' })
@@ -103,7 +105,7 @@ export function TeslimFormu({ odevId, ogrenciId }: { odevId: number; ogrenciId: 
         <input name="dosya" type="file" />
       </label>
       <p className="soluk">Metin veya bağlantıdan en az biri gereklidir. Teslim sonradan değiştirilemez.</p>
-      <button type="submit" disabled={bekliyor}>{bekliyor ? 'Gönderiliyor…' : 'Teslim et'}</button>
+      <button type="submit" disabled={bekliyor}>{bekliyor ? <><span className="bekleme" />Gönderiliyor…</> : 'Teslim et'}</button>
       <Sonuc sonuc={sonuc} />
     </form>
   )
@@ -138,7 +140,7 @@ export function DosyaTamamla({ yol }: { yol: string }) {
         Tesliminiz kaydedildi ancak dosyası yüklenemedi. Aynı dosyayı yeniden seçip yükleyin.
       </p>
       <input name="dosya" type="file" aria-label="Dosya" />
-      <button type="submit" disabled={bekliyor}>{bekliyor ? 'Yükleniyor…' : 'Dosyayı yükle'}</button>
+      <button type="submit" disabled={bekliyor}>{bekliyor ? <><span className="bekleme" />Yükleniyor…</> : 'Dosyayı yükle'}</button>
       <Sonuc sonuc={sonuc} />
     </form>
   )

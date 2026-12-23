@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { EylemFormu } from '@/bilesenler/EylemFormu'
-import { Tablo } from '@/bilesenler/Parcalar'
+import { KisiAdi, RolRozeti, Tablo } from '@/bilesenler/Parcalar'
 import { rolDegistir } from '@/eylemler/dersler'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
@@ -22,12 +22,15 @@ export default async function KullanicilarSayfasi() {
 
   return (
     <>
-      <h1>Kullanıcılar</h1>
+      <header className="sayfa-basi">
+        <h1>Kullanıcılar</h1>
+        <p>Yeni hesaplar öğrenci rolüyle açılır. Rolü buradan değiştirebilirsiniz.</p>
+      </header>
       <Tablo basliklar={['Ad soyad', 'Rol', 'Rolü değiştir']} bos="Kullanıcı yok.">
         {kullanicilar.map((k) => (
           <tr key={k.id}>
-            <td>{k.ad} {k.soyad}</td>
-            <td><span className="rozet">{ROL_ADI[k.rol]}</span></td>
+            <td><KisiAdi ad={`${k.ad} ${k.soyad}`} /></td>
+            <td><span><RolRozeti rol={k.rol} /></span></td>
             <td>
               {k.id === profil.id ? (
                 <span className="soluk">Kendi hesabınız</span>

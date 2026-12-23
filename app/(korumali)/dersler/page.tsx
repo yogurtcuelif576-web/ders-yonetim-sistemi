@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EylemFormu } from '@/bilesenler/EylemFormu'
-import { DersAlanlari, KisiSecimi, Tablo } from '@/bilesenler/Parcalar'
+import { Bos, DersAlanlari, DersKitabi, KisiSecimi } from '@/bilesenler/Parcalar'
+import { Simge } from '@/bilesenler/Simge'
 import { dersAc, derseKaydol } from '@/eylemler/dersler'
-import { adSoyad } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
 import type { Ders, Kullanici } from '@/lib/tipler'
@@ -43,30 +43,31 @@ export default async function DerslerSayfasi() {
 
   return (
     <>
-      <h1>Bütün dersler</h1>
-      <Tablo
-        basliklar={ogrenci ? ['Kod', 'Ders', 'Öğretmen', 'Kayıt'] : ['Kod', 'Ders', 'Öğretmen']}
-        bos="Henüz ders açılmamış."
-      >
-        {dersler.map((ders) => (
-          <tr key={ders.id}>
-            <td>{ders.kod}</td>
-            <td><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></td>
-            <td>{adSoyad(ders.ogretmen)}</td>
-            {ogrenci && (
-              <td>
-                {kayitli.has(ders.id) && <span className="rozet olumlu">Kayıtlısınız</span>}
-                <EylemFormu eylem={derseKaydol} dugme="Derse kaydol" satirIci>
-                  <input type="hidden" name="ders_id" value={ders.id} />
-                </EylemFormu>
-              </td>
-            )}
-          </tr>
-        ))}
-      </Tablo>
+      <header className="sayfa-basi">
+        <h1>Bütün dersler</h1>
+        <p>{ogrenci ? 'Bir dersi incelemek için kitabını açın, dilediğinize hemen kaydolun.' : 'Bir dersi açmak için kitabına tıklayın.'}</p>
+      </header>
+      {dersler.length === 0 ? (
+        <Bos>Henüz ders açılmamış.</Bos>
+      ) : (
+        <div className="raf">
+          {dersler.map((ders, i) => (
+            <DersKitabi key={ders.id} ders={ders} sira={i}>
+              {ogrenci && (
+                <>
+                  {kayitli.has(ders.id) && <span className="rozet olumlu"><Simge ad="tamam" />Kayıtlısınız</span>}
+                  <EylemFormu eylem={derseKaydol} dugme="Derse kaydol" satirIci sade={kayitli.has(ders.id)}>
+                    <input type="hidden" name="ders_id" value={ders.id} />
+                  </EylemFormu>
+                </>
+              )}
+            </DersKitabi>
+          ))}
+        </div>
+      )}
 
       {profil.rol === 'yonetici' && (
-        <section>
+        <section className="kutu dar">
           <h2>Yeni ders aç</h2>
           {ogretmenler.length === 0 ? (
             <p className="soluk">

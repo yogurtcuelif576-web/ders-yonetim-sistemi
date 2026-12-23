@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EylemFormu } from '@/bilesenler/EylemFormu'
-import { DersAlanlari, Tablo } from '@/bilesenler/Parcalar'
+import { Bos, DersAlanlari, DersKitabi } from '@/bilesenler/Parcalar'
 import { dersAc } from '@/eylemler/dersler'
-import { adSoyad, tarihYaz } from '@/lib/bicim'
+import { tarihYaz } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
 import type { Ders } from '@/lib/tipler'
@@ -27,18 +27,21 @@ export default async function DerslerimSayfasi() {
     )
     return (
       <>
-        <h1>Kayıtlı derslerim</h1>
-        <Tablo basliklar={['Kod', 'Ders', 'Öğretmen', 'Kayıt tarihi']} bos="Henüz bir derse kayıtlı değilsiniz.">
-          {kayitlar.map(({ ders, kayit_tarihi }) => (
-            <tr key={ders.id}>
-              <td>{ders.kod}</td>
-              <td><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></td>
-              <td>{adSoyad(ders.ogretmen)}</td>
-              <td>{tarihYaz(kayit_tarihi)}</td>
-            </tr>
-          ))}
-        </Tablo>
-        <p><Link href="/dersler">Bütün derslere bakıp yeni bir derse kaydolun</Link></p>
+        <header className="sayfa-basi">
+          <h1>Kayıtlı derslerim</h1>
+          <p>Ödevlerini görmek için dersi açın. <Link href="/dersler">Yeni bir derse kaydolun</Link></p>
+        </header>
+        {kayitlar.length === 0 ? (
+          <Bos>Henüz bir derse kayıtlı değilsiniz.</Bos>
+        ) : (
+          <div className="raf">
+            {kayitlar.map(({ ders, kayit_tarihi }, i) => (
+              <DersKitabi key={ders.id} ders={ders} sira={i}>
+                <span className="soluk">Kayıt: {tarihYaz(kayit_tarihi)}</span>
+              </DersKitabi>
+            ))}
+          </div>
+        )}
       </>
     )
   }
@@ -53,17 +56,18 @@ export default async function DerslerimSayfasi() {
   )
   return (
     <>
-      <h1>Verdiğim dersler</h1>
-      <Tablo basliklar={['Kod', 'Ders', 'Açıklama']} bos="Size atanmış ders yok.">
-        {dersler.map((ders) => (
-          <tr key={ders.id}>
-            <td>{ders.kod}</td>
-            <td><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></td>
-            <td className="metin">{ders.aciklama}</td>
-          </tr>
-        ))}
-      </Tablo>
-      <section>
+      <header className="sayfa-basi">
+        <h1>Verdiğim dersler</h1>
+        <p>Ödev eklemek, öğrencileri görmek ve ders bilgilerini güncellemek için dersi açın.</p>
+      </header>
+      {dersler.length === 0 ? (
+        <Bos>Size atanmış ders yok.</Bos>
+      ) : (
+        <div className="raf">
+          {dersler.map((ders, i) => <DersKitabi key={ders.id} ders={ders} sira={i} />)}
+        </div>
+      )}
+      <section className="kutu dar">
         <h2>Yeni ders aç</h2>
         <EylemFormu eylem={dersAc} dugme="Dersi aç" temizle>
           <DersAlanlari />

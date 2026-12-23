@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EylemFormu } from '@/bilesenler/EylemFormu'
-import { KisiSecimi, Tablo } from '@/bilesenler/Parcalar'
+import { KisiAdi, KisiSecimi, Tablo } from '@/bilesenler/Parcalar'
 import { kayitSil, ogrenciKaydet } from '@/eylemler/dersler'
 import { adSoyad, tarihYaz } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
@@ -36,11 +36,11 @@ export default async function KayitlarSayfasi() {
 
   return (
     <>
-      <h1>Ders kayıtları</h1>
-      <Tablo basliklar={['Öğrenci', 'Ders', 'Kayıt tarihi', 'İşlem']} bos="Henüz ders kaydı yok.">
+      <header className="sayfa-basi"><h1>Ders kayıtları</h1></header>
+      <Tablo basliklar={['Öğrenci', 'Ders', 'Kayıt tarihi', 'İşlem']} bos="Henüz ders kaydı yok." simge="kayit">
         {kayitlar.map((k) => (
           <tr key={`${k.ogrenci_id}-${k.ders_id}`}>
-            <td>{adSoyad(k.ogrenci)}</td>
+            <td><KisiAdi ad={adSoyad(k.ogrenci)} /></td>
             <td><Link href={`/dersler/${k.ders_id}`}>{k.ders?.kod} – {k.ders?.ad}</Link></td>
             <td>{tarihYaz(k.kayit_tarihi)}</td>
             <td>
@@ -58,7 +58,7 @@ export default async function KayitlarSayfasi() {
           </tr>
         ))}
       </Tablo>
-      <section>
+      <section className="kutu dar">
         <h2>Öğrenciyi derse kaydet</h2>
         <EylemFormu eylem={ogrenciKaydet} dugme="Derse kaydet" temizle>
           <KisiSecimi ad="ogrenci_id" etiket="Öğrenci" kisiler={ogrenciler} />
