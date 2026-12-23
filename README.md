@@ -4,7 +4,7 @@ WEB 203 Veritabanı Yönetim Sistemleri final projesi. Öğrenci, öğretmen ve 
 
 - **Veritabanı, kimlik doğrulama, dosya depolama:** Supabase (PostgreSQL, Auth, Storage, RLS)
 - **Arayüz:** Next.js (App Router, TypeScript)
-- **Yayın:** Vercel
+- **Yayın:** Vercel — https://ders-yonetim-sistemi.vercel.app
 
 ## Veri modeli
 
