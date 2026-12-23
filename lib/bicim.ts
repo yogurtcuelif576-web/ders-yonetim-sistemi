@@ -23,5 +23,15 @@ export function kalanSure(sonTeslim: string) {
   return { metin, gecti: false, yakin: saat < 72 }
 }
 
+// Veritabanındaki ozel.quiz_acik işleviyle aynı kural
+export function quizDurumu({ acilis, kapanis }: { acilis: string | null; kapanis: string | null }) {
+  const simdi = Date.now()
+  if (!acilis) return 'taslak'
+  if (new Date(acilis).getTime() > simdi) return 'planli'
+  return kapanis && new Date(kapanis).getTime() <= simdi ? 'kapali' : 'acik'
+}
+
+export const harfi = (sira: number) => 'ABCDE'[sira]
+
 export const adSoyad = (kisi: { ad: string; soyad: string } | null | undefined) =>
   kisi ? `${kisi.ad} ${kisi.soyad}` : '—'

@@ -2,27 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
+import { guvenliAd } from '@/lib/dosya'
 import { hataMetni } from '@/lib/hatalar'
 import { kutla } from '@/lib/kutla'
 import { istemciSupabase } from '@/lib/supabase/istemci'
 import { DOSYA_BUCKET, EN_BUYUK_DOSYA, type EylemSonucu } from '@/lib/tipler'
 import { Sonuc } from './EylemFormu'
-
-// Dosya adını Supabase Storage'ın kabul ettiği karakterlere indirger.
-function guvenliAd(ad: string) {
-  const nokta = ad.lastIndexOf('.')
-  const govde = nokta > 0 ? ad.slice(0, nokta) : ad
-  const uzanti = nokta > 0 ? ad.slice(nokta + 1) : ''
-  const sade = (metin: string) =>
-    metin
-      .replace(/ı/g, 'i')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '') // aksanlar: ş → s, ö → o
-      .replace(/[^a-zA-Z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-  const temizUzanti = sade(uzanti).slice(0, 10)
-  return (sade(govde).slice(0, 80) || 'dosya') + (temizUzanti ? `.${temizUzanti}` : '')
-}
 
 function dosyaHatasi(dosya: File): string | null {
   if (dosya.size === 0) return 'Seçilen dosya boş.'

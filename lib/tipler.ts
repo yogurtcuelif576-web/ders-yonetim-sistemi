@@ -43,7 +43,34 @@ export type TeslimOdevli = Teslim & {
   odev: { id: number; baslik: string; son_teslim: string; ders: DersOzeti | null } | null
 }
 
+export const HAFTA_SAYISI = 16 // slaytlar ve quizler tablolarındaki kısıtla aynı
+
+export type Slayt = { id: number; ders_id: number; hafta: number; baslik: string; dosya_yolu: string }
+
+export type Quiz = {
+  id: number
+  ders_id: number
+  hafta: number
+  baslik: string
+  aciklama: string
+  acilis: string | null
+  kapanis: string | null
+}
+
+export type Soru = { id: number; quiz_id: number; soru: string; secenekler: string[] }
+
+export type Katilim = {
+  id: number
+  quiz_id: number
+  ogrenci_id: string
+  puan: number
+  katilim_tarihi: string
+  yanitlar: { soru_id: number; secilen: number }[]
+}
+
 export type EylemSonucu = { hata?: string; basari?: string }
 
 export const DOSYA_BUCKET = 'teslim-dosyalari'
+export const SLAYT_BUCKET = 'ders-slaytlari'
+export const EN_BUYUK_SLAYT = 50 * 1024 * 1024 // 50 MB, bucket sınırıyla aynı
 export const EN_BUYUK_DOSYA = 20 * 1024 * 1024 // 20 MB, bucket sınırıyla aynı

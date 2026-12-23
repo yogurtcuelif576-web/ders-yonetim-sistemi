@@ -7,6 +7,9 @@ const GENEL: Record<string, string> = {
   '23514': 'Girilen değerler geçerli değil.',
   '22P02': 'Girilen değerler geçerli değil.',
   '22003': 'Girilen değerler geçerli değil.',
+  QZ001: 'Quiz şu anda açık değil.',
+  QZ002: 'Quizi açmak için en az bir soru ekleyin.',
+  QZ003: 'Quiz açıldığı için artık değiştirilemez.',
 }
 
 // PostgreSQL hata kodunu kullanıcıya gösterilecek Türkçe iletiye çevirir.

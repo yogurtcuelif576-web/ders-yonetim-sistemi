@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { QuizDurumu } from '@/bilesenler/Haftalar'
 import { Bos, KalanSure, TeslimZamani } from '@/bilesenler/Parcalar'
 import { Sahne } from '@/bilesenler/Sahne'
 import { Simge, type SimgeAdi } from '@/bilesenler/Simge'
-import { adSoyad } from '@/lib/bicim'
+import { adSoyad, quizDurumu } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
-import { ROL_ADI, type DersOzeti, type Kisi, type Kullanici, type Odev, type TeslimOdevli } from '@/lib/tipler'
+import { ROL_ADI, type DersOzeti, type Kisi, type Kullanici, type Odev, type Quiz, type TeslimOdevli } from '@/lib/tipler'
 
 export const metadata: Metadata = { title: 'Panel' }
 
@@ -42,7 +43,7 @@ function Sayi({ adres, sayi, ad, simge, renk }: { adres: string; sayi: number | 
 
 async function OgrenciPaneli() {
   const supabase = await sunucuSupabase()
-  const [kayitSonucu, odevSonucu, teslimSonucu] = await Promise.all([
+  const [kayitSonucu, odevSonucu, teslimSonucu, quizSonucu, katilimSonucu] = await Promise.all([
     supabase.from('kayitlar').select('ders_id'),
     supabase
       .from('odevler')
@@ -50,10 +51,18 @@ async function OgrenciPaneli() {
       .order('son_teslim')
       .overrideTypes<(Odev & { ders: DersOzeti })[], { merge: false }>(),
     supabase.from('teslimler').select('odev_id, puan').overrideTypes<{ odev_id: number; puan: number | null }[], { merge: false }>(),
+    supabase
+      .from('quizler')
+      .select('id, ders_id, hafta, baslik, aciklama, acilis, kapanis, ders:dersler(id, kod, ad)')
+      .order('acilis')
+      .overrideTypes<(Quiz & { ders: DersOzeti })[], { merge: false }>(),
+    supabase.from('quiz_katilimlari').select('quiz_id').overrideTypes<{ quiz_id: number }[], { merge: false }>(),
   ])
   const teslimler = veri(teslimSonucu)
   const teslimEdilen = new Set(teslimler.map((t) => t.odev_id))
   const bekleyen = veri(odevSonucu).filter((o) => !teslimEdilen.has(o.id))
+  const katilinan = new Set(veri(katilimSonucu).map((k) => k.quiz_id))
+  const acikQuizler = veri(quizSonucu).filter((q) => quizDurumu(q) === 'acik' && !katilinan.has(q.id))
   const puanlar = teslimler.flatMap((t) => (t.puan === null ? [] : [Number(t.puan)]))
   const ortalama = puanlar.length ? Math.round(puanlar.reduce((a, b) => a + b, 0) / puanlar.length) : '–'
 
@@ -64,6 +73,21 @@ async function OgrenciPaneli() {
         <Sayi adres="/teslimlerim" sayi={teslimler.length} ad="Teslim" simge="teslim" renk={1} />
         <Sayi adres="/teslimlerim" sayi={ortalama} ad="Puan ortalaması" simge="puan" renk={2} />
       </div>
+      {acikQuizler.length > 0 && (
+        <section>
+          <h2>Açık quizler</h2>
+          <ul className="liste">
+            {acikQuizler.map((q) => (
+              <li key={q.id}>
+                <Link href={`/quizler/${q.id}`}>
+                  <span><strong>{q.baslik}</strong><span className="soluk">{q.ders.kod} – {q.ders.ad}, {q.hafta}. hafta</span></span>
+                  <QuizDurumu quiz={q} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section>
         <h2>Teslim bekleyen ödevler</h2>
         {bekleyen.length === 0 ? (

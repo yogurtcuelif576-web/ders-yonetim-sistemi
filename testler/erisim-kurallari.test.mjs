@@ -15,7 +15,10 @@ before(async () => { db = await veritabaniKur() })
 after(async () => { await db.close() })
 
 const dene = (ad, islev) => test(ad, () => senaryo(db, islev))
-const TABLOLAR = ['kullanicilar', 'dersler', 'kayitlar', 'odevler', 'teslimler']
+const TABLOLAR = [
+  'kullanicilar', 'dersler', 'kayitlar', 'odevler', 'teslimler',
+  'slaytlar', 'quizler', 'quiz_sorulari', 'quiz_anahtari', 'quiz_katilimlari', 'quiz_yanitlari',
+]
 const idler = (satirlar) => satirlar.map((s) => s.id).sort()
 
 // ----------------------------- 2.1 Hesap açma -----------------------------

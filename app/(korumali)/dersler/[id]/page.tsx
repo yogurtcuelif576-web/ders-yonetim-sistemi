@@ -2,13 +2,16 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { EylemFormu } from '@/bilesenler/EylemFormu'
-import { DersAlanlari, KalanSure, KisiAdi, KisiSecimi, renk, Tablo } from '@/bilesenler/Parcalar'
+import { AcilirKutu, Bos, DersAlanlari, KalanSure, KisiAdi, KisiSecimi, renk, Tablo } from '@/bilesenler/Parcalar'
+import { HaftaSecimi, Haftalar } from '@/bilesenler/Haftalar'
 import { Simge } from '@/bilesenler/Simge'
+import { SlaytFormu } from '@/bilesenler/SlaytFormu'
 import { dersGuncelle, derseKaydol, kayitSil, odevEkle, ogrenciKaydet, ogretmenAta } from '@/eylemler/dersler'
+import { quizEkle } from '@/eylemler/haftalar'
 import { adSoyad, tarihYaz } from '@/lib/bicim'
 import { oturumGerekli, veri } from '@/lib/oturum'
 import { sunucuSupabase } from '@/lib/supabase/sunucu'
-import type { Ders, Kayit, Kullanici, Odev } from '@/lib/tipler'
+import type { Ders, Kayit, Kullanici, Odev, Quiz, Slayt } from '@/lib/tipler'
 
 export const metadata: Metadata = { title: 'Ders' }
 
@@ -32,7 +35,7 @@ export default async function DersSayfasi({ params }: { params: Promise<{ id: st
   const ogrenci = profil.rol === 'ogrenci'
 
   // Her sorgu RLS'ye tabidir: kullanıcı yalnızca görmeye yetkili olduğu satırları alır.
-  const [kayitSonucu, odevSonucu, kullaniciSonucu] = await Promise.all([
+  const [kayitSonucu, odevSonucu, kullaniciSonucu, slaytSonucu, quizSonucu, katilimSonucu] = await Promise.all([
     supabase
       .from('kayitlar')
       .select('ogrenci_id, ders_id, kayit_tarihi, ogrenci:kullanicilar!kayitlar_ogrenci_fk(ad, soyad)')
@@ -50,10 +53,32 @@ export default async function DersSayfasi({ params }: { params: Promise<{ id: st
       .select('id, ad, soyad, rol')
       .order('ad')
       .overrideTypes<Kullanici[], { merge: false }>(),
+    supabase
+      .from('slaytlar')
+      .select('id, ders_id, hafta, baslik, dosya_yolu')
+      .eq('ders_id', id)
+      .order('id')
+      .overrideTypes<Slayt[], { merge: false }>(),
+    supabase
+      .from('quizler')
+      .select('id, ders_id, hafta, baslik, aciklama, acilis, kapanis')
+      .eq('ders_id', id)
+      .order('id')
+      .overrideTypes<Quiz[], { merge: false }>(),
+    ogrenci
+      ? supabase
+          .from('quiz_katilimlari')
+          .select('quiz_id, puan')
+          .eq('ogrenci_id', profil.id)
+          .overrideTypes<{ quiz_id: number; puan: number }[], { merge: false }>()
+      : { data: [], error: null },
   ])
   const kayitlar = veri(kayitSonucu)
   const odevler = veri(odevSonucu)
   const kullanicilar = veri(kullaniciSonucu)
+  const slaytlar = veri(slaytSonucu)
+  const quizler = veri(quizSonucu)
+  const puanlar = new Map(veri(katilimSonucu).map((k) => [k.quiz_id, Number(k.puan)]))
   const kayitli = ogrenci && kayitlar.length > 0
 
   return (
@@ -67,6 +92,15 @@ export default async function DersSayfasi({ params }: { params: Promise<{ id: st
 
       <div className="iki-sutun">
         <div>
+          {(yonetici || dersinOgretmeni || kayitli || quizler.length > 0) && (
+            <section>
+              <h2>Haftalık slaytlar ve quizler</h2>
+              {slaytlar.length + quizler.length === 0
+                ? <Bos simge="slayt">Bu derste henüz slayt veya quiz yok.</Bos>
+                : <Haftalar slaytlar={slaytlar} quizler={quizler} puanlar={puanlar} />}
+            </section>
+          )}
+
           {(yonetici || dersinOgretmeni || kayitli || odevler.length > 0) && (
             <section>
               <h2>Ödevler</h2>
@@ -116,7 +150,7 @@ export default async function DersSayfasi({ params }: { params: Promise<{ id: st
 
           {!yonetici && !dersinOgretmeni && !kayitli && odevler.length === 0 && (
             <p className="soluk">
-              {ogrenci ? 'Ödevleri görmek için derse kaydolun.' : 'Bu dersin ödevlerini ve öğrencilerini yalnızca dersin öğretmeni görür.'}
+              {ogrenci ? 'Slaytları, quizleri ve ödevleri görmek için derse kaydolun.' : 'Bu dersin slaytlarını, quizlerini, ödevlerini ve öğrencilerini yalnızca dersin öğretmeni görür.'}
             </p>
           )}
         </div>
@@ -140,22 +174,32 @@ export default async function DersSayfasi({ params }: { params: Promise<{ id: st
 
           {dersinOgretmeni && (
             <>
-              <section className="kutu">
-                <h2>Ödev ekle</h2>
+              <AcilirKutu baslik="Slayt ekle" acik>
+                <SlaytFormu dersId={ders.id} />
+              </AcilirKutu>
+              <AcilirKutu baslik="Quiz ekle">
+                <EylemFormu eylem={quizEkle} dugme="Quizi oluştur">
+                  <input type="hidden" name="ders_id" value={ders.id} />
+                  <HaftaSecimi />
+                  <label>Başlık<input name="baslik" required maxLength={200} /></label>
+                  <label>Açıklama<textarea name="aciklama" rows={2} /></label>
+                  <p className="soluk">Soruları sonraki sayfada yazarsınız. Quiz, siz açana kadar öğrencilere görünmez.</p>
+                </EylemFormu>
+              </AcilirKutu>
+              <AcilirKutu baslik="Ödev ekle">
                 <EylemFormu eylem={odevEkle} dugme="Ödevi ekle" temizle>
                   <input type="hidden" name="ders_id" value={ders.id} />
                   <label>Başlık<input name="baslik" required maxLength={200} /></label>
                   <label>Açıklama<textarea name="aciklama" rows={4} /></label>
                   <label>Son teslim tarihi<input name="son_teslim" type="datetime-local" required /></label>
                 </EylemFormu>
-              </section>
-              <section className="kutu">
-                <h2>Ders bilgilerini güncelle</h2>
+              </AcilirKutu>
+              <AcilirKutu baslik="Ders bilgilerini güncelle">
                 <EylemFormu eylem={dersGuncelle} dugme="Güncelle">
                   <input type="hidden" name="ders_id" value={ders.id} />
                   <DersAlanlari kod={ders.kod} ad={ders.ad} aciklama={ders.aciklama} />
                 </EylemFormu>
-              </section>
+              </AcilirKutu>
             </>
           )}
 

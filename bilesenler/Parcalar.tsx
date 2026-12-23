@@ -14,6 +14,16 @@ export function Bos({ simge = 'kitap', children }: { simge?: SimgeAdi; children:
   return <div className="bos"><Simge ad={simge} />{children}</div>
 }
 
+// Başlığına tıklanınca açılan kutu
+export function AcilirKutu({ baslik, acik, children }: { baslik: string; acik?: boolean; children: ReactNode }) {
+  return (
+    <details className="kutu acilir" open={acik}>
+      <summary><h2>{baslik}</h2><Simge ad="arti" /></summary>
+      {children}
+    </details>
+  )
+}
+
 type Hucreli = { children?: ReactNode; style?: CSSProperties }
 
 // Dar ekranda satırlar karta dönüşür; her hücre, sütun başlığını data-etiket ile taşır.
